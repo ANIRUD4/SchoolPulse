@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Waste Management | SchoolPulse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="../css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1B4332',
+                        accent: '#52B788',
+                        warning: '#F59E0B',
+                        danger: '#EF4444',
+                        dark: '#111827'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gray-50 flex flex-col min-h-screen">
+    <!-- Page Protection & User Info -->
+    <script src="../js/auth.js"></script>
+    <script>
+        const user = protectPage();
+        if (user && !user['cognito:groups']?.includes('waste_staff') && !user['cognito:groups']?.includes('principals')) {
+            window.location.href = '../unauthorized.html';
+        }
+    </script>
+
+    <!-- Header -->
+    <header class="top-header">
+        <div class="flex items-center justify-between w-full">
+            <div class="flex items-center space-x-2">
+                <button id="menu-toggle" class="md:hidden text-white mr-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+                <span class="text-xl font-bold tracking-tight">SchoolPulse</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="text-right hidden sm:block">
+                    <p class="text-xs font-medium opacity-80" id="user-role">Waste Staff</p>
+                    <p class="text-sm font-bold" id="user-name">Loading...</p>
+                </div>
+                <button onclick="logout()" class="p-2 hover:bg-white hover:bg-opacity-10 rounded-full transition-all">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="flex flex-col space-y-1">
+            <a href="principal.html"
+                class="flex items-center space-x-3 p-3 rounded-lg text-gray-600 hover:bg-green-50 hover:text-primary transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                    </path>
+                </svg>
+                <span class="font-medium">EcoScore</span>
+            </a>
+            <a href="facility.html"
+                class="flex items-center space-x-3 p-3 rounded-lg text-gray-600 hover:bg-green-50 hover:text-primary transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+                <span class="font-medium">Energy & Water</span>
+            </a>
+            <a href="waste.html"
+                class="flex items-center space-x-3 p-3 rounded-lg bg-green-50 text-primary transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                    </path>
+                </svg>
+                <span class="font-medium">Waste Logs</span>
+            </a>
+            <a href="events.html"
+                class="flex items-center space-x-3 p-3 rounded-lg text-gray-600 hover:bg-green-50 hover:text-primary transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                    </path>
+                </svg>
+                <span class="font-medium">Events & Zones</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="max-w-4xl mx-auto space-y-8">
+            <div class="flex items-center justify-between">
+                <h1 class="text-3xl font-bold text-gray-900">Waste Management</h1>
+                <p class="text-gray-500">Track and log school waste generation</p>
+            </div>
+
+            <div class="grid md:grid-cols-2 gap-8">
+                <!-- Input Form -->
+                <div class="card space-y-6">
+                    <h2 class="text-xl font-bold flex items-center">
+                        <svg class="w-6 h-6 text-primary mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z">
+                            </path>
+                        </svg>
+                        New Waste Entry
+                    </h2>
+
+                    <form id="wasteForm" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Food Waste (kg)</label>
+                                <input type="number" id="foodWaste" placeholder="12"
+                                    class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
+                                    required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Plastic Waste (kg)</label>
+                                <input type="number" id="plasticWaste" placeholder="3"
+                                    class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
+                                    required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">Paper Waste (kg)</label>
+                                <input type="number" id="paperWaste" placeholder="5"
+                                    class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
+                                    required>
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700 mb-1">E-Waste (kg)</label>
+                                <input type="number" id="eWaste" placeholder="1"
+                                    class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary focus:outline-none"
+                                    required>
+                            </div>
+                        </div>
+                        <button type="submit" id="wasteSubmit"
+                            class="w-full btn btn-primary flex items-center justify-center space-x-2">
+                            <span>Submit Waste Log</span>
+                            <div id="wasteLoader"
+                                class="hidden w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin">
+                            </div>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Visualization -->
+                <div class="card space-y-6">
+                    <h2 class="text-xl font-bold flex items-center">
+                        <svg class="w-6 h-6 text-accent mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z">
+                            </path>
+                        </svg>
+                        Waste Breakdown
+                    </h2>
+                    <canvas id="wasteChart" width="400" height="300"></canvas>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast-container"></div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        // Initialize Metadata
+        if (user) {
+            document.getElementById('user-name').innerText = user.name || user.email || 'User';
+            document.getElementById('user-role').innerText = user['cognito:groups']?.[0]?.replace('_', ' ').toUpperCase() || 'WASTE STAFF';
+        }
+
+        // Menu Toggle
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        menuToggle.onclick = () => sidebar.classList.toggle('open');
+
+        // Chart.js Setup
+        const wasteCtx = document.getElementById('wasteChart').getContext('2d');
+        const wasteChart = new Chart(wasteCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Food', 'Plastic', 'Paper', 'E-Waste'],
+                datasets: [{
+                    data: [12, 3, 5, 1],
+                    backgroundColor: [
+                        '#52B788',
+                        '#3B82F6',
+                        '#F59E0B',
+                        '#EF4444'
+                    ],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: { position: 'bottom' }
+                },
+                cutout: '70%'
+            }
+        });
+
+        // Form Handling
+        document.getElementById('wasteForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const loader = document.getElementById('wasteLoader');
+            const submitBtn = document.getElementById('wasteSubmit');
+
+            const food = document.getElementById('foodWaste').value;
+            const plastic = document.getElementById('plasticWaste').value;
+            const paper = document.getElementById('paperWaste').value;
+            const eWaste = document.getElementById('eWaste').value;
+
+            loader.classList.remove('hidden');
+            submitBtn.disabled = true;
+
+            try {
+                const res = await API.logWaste(Number(food), Number(plastic), Number(paper), Number(eWaste));
+                if (res.success) {
+                    showToast('Waste data logged successfully!');
+                    wasteChart.data.datasets[0].data = [Number(food), Number(plastic), Number(paper), Number(eWaste)];
+                    wasteChart.update();
+                    document.getElementById('wasteForm').reset();
+                }
+            } catch (err) {
+                showToast(err.message, 'danger');
+            } finally {
+                loader.classList.add('hidden');
+                submitBtn.disabled = false;
+            }
+        };
+    </script>
+</body>
+
+</html>

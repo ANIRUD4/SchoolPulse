@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SchoolPulse | Smart Sustainability Management</title>
+  <meta name="description" content="Empowering schools with data-driven sustainability management.">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            primary: '#1B4332',
+            accent: '#52B788',
+            warning: '#F59E0B',
+            danger: '#EF4444',
+            dark: '#111827'
+          }
+        }
+      }
+    }
+  </script>
+</head>
+
+<body class="bg-gray-50 flex flex-col min-h-screen">
+
+  <!-- Header -->
+  <header class="top-header">
+    <div class="flex items-center justify-between w-full">
+      <div class="flex items-center space-x-2">
+        <div class="w-8 h-8 bg-accent rounded-lg flex items-center justify-center">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+          </svg>
+        </div>
+        <span class="text-xl font-bold tracking-tight">SchoolPulse</span>
+      </div>
+      <button onclick="login()"
+        class="px-6 py-2 bg-accent hover:bg-opacity-90 rounded-full font-semibold transition-all shadow-lg">
+        Login
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <main class="flex-grow flex items-center justify-center px-4 pt-20">
+    <div class="max-w-4xl w-full text-center space-y-8">
+      <h1 class="text-5xl md:text-6xl font-extrabold text-dark leading-tight">
+        Smart <span class="text-accent">Sustainability</span> <br>
+        Management for Schools
+      </h1>
+      <p class="text-xl text-gray-600 max-w-2xl mx-auto">
+        Track utility usage, manage eco-friendly events, and engage students with real-world sustainability impact data.
+      </p>
+
+      <div class="grid md:grid-cols-3 gap-6 mt-12">
+        <div class="card bg-white p-8">
+          <div class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-4 mx-auto">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z">
+              </path>
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold mb-2">Utility Monitoring</h3>
+          <p class="text-gray-500 text-sm">Real-time tracking of energy and water consumption with anomaly detection.
+          </p>
+        </div>
+
+        <div class="card bg-white p-8">
+          <div class="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-4 mx-auto">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"></path>
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold mb-2">Event Safety</h3>
+          <p class="text-gray-500 text-sm">Zone-based density maps and overcrowding alerts for school gatherings.</p>
+        </div>
+
+        <div class="card bg-white p-8">
+          <div class="w-12 h-12 bg-amber-100 text-amber-600 rounded-full flex items-center justify-center mb-4 mx-auto">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+            </svg>
+          </div>
+          <h3 class="text-lg font-bold mb-2">Gamification</h3>
+          <p class="text-gray-500 text-sm">Student pledges and impact badges to drive sustainable behavior.</p>
+        </div>
+      </div>
+
+      <div class="pt-8">
+        <button onclick="login()"
+          class="px-10 py-4 bg-primary text-white text-lg font-bold rounded-xl hover:scale-105 transition-all shadow-xl">
+          Get Started with SchoolPulse
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-dark text-gray-400 py-8 px-4 text-center">
+    <p>&copy; 2026 SchoolPulse Sustainability. All rights reserved.</p>
+  </footer>
+
+  <div id="toast-container"></div>
+
+  <script src="js/auth.js?v=2"></script>
+</body>
+
+</html>

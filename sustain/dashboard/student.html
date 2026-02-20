@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Portal | SchoolPulse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="../css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1B4332',
+                        accent: '#52B788',
+                        warning: '#F59E0B',
+                        danger: '#EF4444',
+                        dark: '#111827'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gray-50 flex flex-col min-h-screen">
+    <!-- Page Protection -->
+    <script src="../js/auth.js"></script>
+    <script>
+        const user = protectPage();
+        if (user && !user['cognito:groups']?.includes('students') && !user['cognito:groups']?.includes('principals')) {
+            window.location.href = '../unauthorized.html';
+        }
+    </script>
+
+    <!-- Header -->
+    <header class="top-header">
+        <div class="flex items-center justify-between w-full">
+            <div class="flex items-center space-x-2">
+                <button id="menu-toggle" class="md:hidden text-white mr-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+                <span class="text-xl font-bold tracking-tight">SchoolPulse</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div class="text-right hidden sm:block">
+                    <p class="text-xs font-medium opacity-80" id="user-role">Student</p>
+                    <p class="text-sm font-bold" id="user-name">Loading...</p>
+                </div>
+                <button onclick="logout()" class="p-2 hover:bg-white hover:bg-opacity-10 rounded-full transition-all">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="flex flex-col space-y-1">
+            <a href="principal.html"
+                class="flex items-center space-x-3 p-3 rounded-lg text-gray-600 hover:bg-green-50 hover:text-primary transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                    </path>
+                </svg>
+                <span class="font-medium">EcoScore</span>
+            </a>
+            <a href="student.html"
+                class="flex items-center space-x-3 p-3 rounded-lg bg-green-50 text-primary transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="font-medium">My Pledges</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="max-w-5xl mx-auto space-y-8">
+            <!-- Profile Header Card -->
+            <div class="card bg-primary text-white flex flex-col md:flex-row items-center justify-between p-8">
+                <div class="flex items-center space-x-6">
+                    <div
+                        class="w-20 h-20 bg-accent rounded-full flex items-center justify-center border-4 border-white/20">
+                        <svg class="w-10 h-10" fill="currentColor" viewBox="0 0 20 20">
+                            <path fill-rule="evenodd" d="M10 9a3 3 0 100-6 3 3 0 000 6zm-7 9a7 7 0 1114 0H3z"
+                                clip-rule="evenodd"></path>
+                        </svg>
+                    </div>
+                    <div>
+                        <h1 class="text-3xl font-bold" id="profile-name">Student Name</h1>
+                        <p class="text-accent font-medium">Eco-Warrior in Training</p>
+                    </div>
+                </div>
+                <div class="flex space-x-8 mt-6 md:mt-0">
+                    <div class="text-center">
+                        <p class="text-xs uppercase opacity-70 tracking-widest mb-1">Current Streak</p>
+                        <p class="text-3xl font-black" id="streak-val">5 Days</p>
+                    </div>
+                    <div class="text-center">
+                        <p class="text-xs uppercase opacity-70 tracking-widest mb-1">Badge Level</p>
+                        <div id="badge-container" class="flex items-center justify-center">
+                            <span class="text-xl font-bold px-3 py-1 bg-amber-500 rounded-full text-white"
+                                id="badge-val">BRONZE</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- Pledging Module -->
+                <div class="lg:col-span-1 card space-y-6">
+                    <h2 class="text-2xl font-bold">New Pledge</h2>
+                    <p class="text-gray-500 text-sm">Commit to a sustainable action today and earn impact points!</p>
+
+                    <form id="pledgeForm" class="space-y-4">
+                        <div>
+                            <label class="block text-sm font-medium text-gray-700 mb-2">Select Pledge Type</label>
+                            <div class="space-y-2">
+                                <label
+                                    class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-green-50 transition-all border-green-200">
+                                    <input type="radio" name="pledgeType" value="cycle_to_school"
+                                        class="w-4 h-4 text-primary focus:ring-primary" checked>
+                                    <span class="ml-3 font-medium">🚲 Cycle to School</span>
+                                </label>
+                                <label
+                                    class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-green-50 transition-all">
+                                    <input type="radio" name="pledgeType" value="no_plastic_bottle"
+                                        class="w-4 h-4 text-primary focus:ring-primary">
+                                    <span class="ml-3 font-medium">💧 No Plastic Bottles</span>
+                                </label>
+                                <label
+                                    class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-green-50 transition-all">
+                                    <input type="radio" name="pledgeType" value="zero_food_waste"
+                                        class="w-4 h-4 text-primary focus:ring-primary">
+                                    <span class="ml-3 font-medium">🥗 Zero Food Waste</span>
+                                </label>
+                                <label
+                                    class="flex items-center p-3 border rounded-lg cursor-pointer hover:bg-green-50 transition-all">
+                                    <input type="radio" name="pledgeType" value="save_paper"
+                                        class="w-4 h-4 text-primary focus:ring-primary">
+                                    <span class="ml-3 font-medium">📝 Digital Notes Only</span>
+                                </label>
+                            </div>
+                        </div>
+                        <button type="submit" id="pledgeSubmit"
+                            class="w-full btn btn-primary py-4 text-lg flex items-center justify-center space-x-2">
+                            <span>Submit Pledge</span>
+                            <div id="pledgeLoader"
+                                class="hidden w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin">
+                            </div>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Impact Cards -->
+                <div class="lg:col-span-2 grid md:grid-cols-3 gap-4">
+                    <div
+                        class="card bg-white border-b-4 border-blue-500 flex flex-col items-center justify-center p-8 space-y-2">
+                        <div
+                            class="w-12 h-12 bg-blue-100 text-blue-600 rounded-full flex items-center justify-center mb-2">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                <path d="M2.003 5.884L10 9.882l7.997-3.998A2 2 0 0016 4H4a2 2 0 00-1.997 1.884z"></path>
+                                <path d="M18 8.118l-8 4-8-4V14a2 2 0 002 2h12a2 2 0 002-2V8.118z"></path>
+                            </svg>
+                        </div>
+                        <p class="text-gray-500 text-xs font-bold uppercase tracking-widest">CO2 Saved</p>
+                        <p class="text-3xl font-black text-blue-600" id="impact-co2">2.5 kg</p>
+                    </div>
+
+                    <div
+                        class="card bg-white border-b-4 border-accent flex flex-col items-center justify-center p-8 space-y-2">
+                        <div
+                            class="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center mb-2">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M3.172 5.172a4 4 0 015.656 0L10 6.343l1.172-1.171a4 4 0 115.656 5.656L10 17.657l-6.828-6.829a4 4 0 010-5.656z"
+                                    clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <p class="text-gray-500 text-xs font-bold uppercase tracking-widest">Plastic Avoided</p>
+                        <p class="text-3xl font-black text-accent" id="impact-plastic">1.2 kg</p>
+                    </div>
+
+                    <div
+                        class="card bg-white border-b-4 border-cyan-500 flex flex-col items-center justify-center p-8 space-y-2">
+                        <div
+                            class="w-12 h-12 bg-cyan-100 text-cyan-600 rounded-full flex items-center justify-center mb-2">
+                            <svg class="w-6 h-6" fill="currentColor" viewBox="0 0 20 20">
+                                <path fill-rule="evenodd"
+                                    d="M10 18a8 8 0 100-16 8 8 0 000 16zM7 9a1 1 0 100-2 1 1 0 000 2zm7-1a1 1 0 11-2 0 1 1 0 012 0zm-.464 5.535a1 1 0 10-1.415-1.414 3 3 0 01-4.242 0 1 1 0 00-1.415 1.414 5 5 0 007.072 0z"
+                                    clip-rule="evenodd"></path>
+                            </svg>
+                        </div>
+                        <p class="text-gray-500 text-xs font-bold uppercase tracking-widest">Water Saved</p>
+                        <p class="text-3xl font-black text-cyan-600" id="impact-water">45 L</p>
+                    </div>
+
+                    <!-- Bottom placeholder for leaderboard or recent activity -->
+                    <div class="md:col-span-3 card">
+                        <h3 class="font-bold text-lg mb-4">Milestone Progress</h3>
+                        <div class="w-full bg-gray-200 rounded-full h-4 overflow-hidden">
+                            <div class="bg-accent h-4 w-3/4 rounded-full transition-all duration-1000"></div>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-2">75% towards Silver Badge!</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="toast-container"></div>
+
+    <script src="../js/api.js"></script>
+    <script>
+        // Initialize Metadata
+        if (user) {
+            document.getElementById('user-name').innerText = user.name || user.email || 'User';
+            document.getElementById('profile-name').innerText = user.name || user.email?.split('@')[0] || 'Student';
+        }
+
+        // Menu Toggle
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        menuToggle.onclick = () => sidebar.classList.toggle('open');
+
+        // Pledge Handling
+        document.getElementById('pledgeForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const loader = document.getElementById('pledgeLoader');
+            const submitBtn = document.getElementById('pledgeSubmit');
+
+            const pledgeType = document.querySelector('input[name="pledgeType"]:checked').value;
+            const studentId = user.sub || 'student_001';
+            const classId = 'class_10B';
+
+            loader.classList.remove('hidden');
+            submitBtn.disabled = true;
+
+            try {
+                const res = await API.submitPledge(studentId, pledgeType, classId);
+                if (res.success) {
+                    showToast('Pledge submitted successfully! Keep it up!');
+
+                    // Update UI with response data
+                    if (res.streak) document.getElementById('streak-val').innerText = `${res.streak} Days`;
+                    if (res.badge) {
+                        const badgeEl = document.getElementById('badge-val');
+                        badgeEl.innerText = res.badge.toUpperCase();
+                        badgeEl.className = `text-xl font-bold px-3 py-1 rounded-full text-white ${res.badge === 'gold' ? 'bg-yellow-500' : res.badge === 'silver' ? 'bg-slate-400' : 'bg-amber-600'}`;
+                    }
+                    if (res.impact) {
+                        document.getElementById('impact-co2').innerText = `${res.impact.co2Kg} kg`;
+                        document.getElementById('impact-plastic').innerText = `${res.impact.plasticKg} kg`;
+                        document.getElementById('impact-water').innerText = `${res.impact.waterL} L`;
+                    }
+                }
+            } catch (err) {
+                showToast(err.message, 'danger');
+            } finally {
+                loader.classList.add('hidden');
+                submitBtn.disabled = false;
+            }
+        };
+    </script>
+</body>
+
+</html>

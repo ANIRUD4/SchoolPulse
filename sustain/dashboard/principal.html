@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Principal Dashboard | SchoolPulse</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="../css/style.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#1B4332',
+                        accent: '#52B788',
+                        warning: '#F59E0B',
+                        danger: '#EF4444',
+                        dark: '#111827'
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+
+<body class="bg-gray-50 flex flex-col min-h-screen">
+    <!-- Page Protection -->
+    <script src="../js/auth.js"></script>
+    <script src="../js/api.js"></script>
+    <script>
+        const user = protectPage();
+        if (user && !user['cognito:groups']?.includes('principals')) {
+            window.location.href = '../unauthorized.html';
+        }
+    </script>
+
+    <!-- Header -->
+    <header class="top-header">
+        <div class="flex items-center justify-between w-full">
+            <div class="flex items-center space-x-2">
+                <button id="menu-toggle" class="md:hidden text-white mr-2">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16m-7 6h7"></path>
+                    </svg>
+                </button>
+                <span class="text-xl font-bold tracking-tight">SchoolPulse</span>
+            </div>
+            <div class="flex items-center space-x-4">
+                <div id="notification-bell"
+                    class="relative cursor-pointer p-2 hover:bg-white hover:bg-opacity-10 rounded-full transition-all">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
+                        </path>
+                    </svg>
+                    <span id="notif-badge"
+                        class="hidden absolute top-1 right-1 bg-red-500 text-white text-[10px] font-bold px-1.5 py-0.5 rounded-full border-2 border-primary">0</span>
+                </div>
+                <div class="text-right hidden sm:block">
+                    <p class="text-xs font-medium opacity-80" id="user-role">Principal</p>
+                    <p class="text-sm font-bold" id="user-name">Loading...</p>
+                </div>
+                <button onclick="logout()" class="p-2 hover:bg-white hover:bg-opacity-10 rounded-full transition-all">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1">
+                        </path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Sidebar -->
+    <nav class="sidebar" id="sidebar">
+        <div class="flex flex-col space-y-1">
+            <a href="principal.html"
+                class="flex items-center space-x-3 p-3 rounded-lg bg-green-50 text-primary transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6">
+                    </path>
+                </svg>
+                <span class="font-medium">EcoScore</span>
+            </a>
+            <a href="facility.html"
+                class="flex items-center space-x-3 p-3 rounded-lg text-gray-600 hover:bg-green-50 hover:text-primary transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+                </svg>
+                <span class="font-medium">Energy & Water</span>
+            </a>
+            <a href="waste.html"
+                class="flex items-center space-x-3 p-3 rounded-lg text-gray-600 hover:bg-green-50 hover:text-primary transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16">
+                    </path>
+                </svg>
+                <span class="font-medium">Waste Logs</span>
+            </a>
+            <a href="events.html"
+                class="flex items-center space-x-3 p-3 rounded-lg text-gray-600 hover:bg-green-50 hover:text-primary transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z">
+                    </path>
+                </svg>
+                <span class="font-medium">Events & Zones</span>
+            </a>
+            <a href="student.html"
+                class="flex items-center space-x-3 p-3 rounded-lg text-gray-600 hover:bg-green-50 hover:text-primary transition-all">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                </svg>
+                <span class="font-medium">Student Pledges</span>
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="max-w-6xl mx-auto space-y-8">
+
+            <!-- Top Row: EcoScore & Quick Stats -->
+            <div class="grid lg:grid-cols-3 gap-8">
+                <!-- EcoScore Gauge -->
+                <div class="card flex flex-col items-center justify-center p-8 space-y-4">
+                    <h2 class="text-xl font-bold text-gray-500 uppercase tracking-widest">School EcoScore</h2>
+                    <div class="gauge-container scale-125">
+                        <div class="gauge-body"></div>
+                        <div id="eco-gauge" class="gauge-fill" style="transform: rotate(140deg);"></div>
+                    </div>
+                    <div class="text-center pt-2">
+                        <span id="eco-grade" class="text-6xl font-black text-accent">A</span>
+                        <p id="eco-points" class="text-gray-500 font-bold">85 / 100</p>
+                    </div>
+                </div>
+
+                <!-- Carbon Insight Breakdown -->
+                <div class="lg:col-span-2 card space-y-4">
+                    <div class="flex items-center justify-between">
+                        <h2 class="text-xl font-bold">Carbon Footprint Breakdown</h2>
+                        <button onclick="requestCarbonReport()" class="text-xs font-bold text-primary underline">Refresh
+                            Analytics</button>
+                    </div>
+                    <div class="grid md:grid-cols-2 gap-8 items-center">
+                        <canvas id="carbonDonut" width="300" height="300"></canvas>
+                        <div class="space-y-4">
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <span class="flex items-center">
+                                    <div class="w-3 h-3 bg-blue-500 rounded-full mr-2"></div> Energy
+                                </span>
+                                <span class="font-black" id="perc-energy">61%</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <span class="flex items-center">
+                                    <div class="w-3 h-3 bg-cyan-500 rounded-full mr-2"></div> Water
+                                </span>
+                                <span class="font-black" id="perc-water">15%</span>
+                            </div>
+                            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+                                <span class="flex items-center">
+                                    <div class="w-3 h-3 bg-green-500 rounded-full mr-2"></div> Waste
+                                </span>
+                                <span class="font-black" id="perc-waste">24%</span>
+                            </div>
+                            <div class="pt-2">
+                                <p class="text-sm text-gray-500">Estimated Total Carbon:</p>
+                                <p class="text-3xl font-black text-primary" id="total-carbon">12.5 <span
+                                        class="text-lg">Tonnes</span></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bottom Row: Reports & Notifications -->
+            <div class="grid lg:grid-cols-2 gap-8">
+                <!-- Generate Report Form -->
+                <div class="card space-y-6">
+                    <h2 class="text-xl font-bold flex items-center">
+                        <svg class="w-6 h-6 text-primary mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z">
+                            </path>
+                        </svg>
+                        Term Report Generator
+                    </h2>
+                    <form id="carbonForm" class="space-y-4">
+                        <div class="grid grid-cols-2 gap-4">
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Term ID</label>
+                                <input type="text" id="termId" value="2026-T1"
+                                    class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary">
+                            </div>
+                            <div>
+                                <label class="block text-sm font-medium text-gray-700">Start Date</label>
+                                <input type="date" id="startDate" value="2026-01-01"
+                                    class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary">
+                            </div>
+                            <div class="col-span-2">
+                                <label class="block text-sm font-medium text-gray-700">End Date</label>
+                                <input type="date" id="endDate" value="2026-06-30"
+                                    class="w-full px-4 py-2 border rounded-lg focus:ring-2 focus:ring-primary">
+                            </div>
+                        </div>
+                        <button type="submit"
+                            class="w-full btn btn-primary flex items-center justify-center space-x-2 py-3">
+                            <span>Generate PDF Sustainability Report</span>
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M9 19l3 3m0 0l3-3m-3 3V10">
+                                </path>
+                            </svg>
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Recent Notifications -->
+                <div class="card space-y-4">
+                    <h2 class="text-xl font-bold">Safety & Utility Alerts</h2>
+                    <div id="notifications-list" class="space-y-3 max-h-[300px] overflow-y-auto pr-2">
+                        <!-- Shimmer effect for loading -->
+                        <div class="skeleton h-16 w-full rounded-lg"></div>
+                        <div class="skeleton h-16 w-full rounded-lg"></div>
+                        <div class="skeleton h-16 w-full rounded-lg"></div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </main>
+
+    <div id="toast-container"></div>
+
+    <script>
+        // Initialize Metadata
+        if (user) {
+            document.getElementById('user-name').innerText = user.name || user.email || 'Principal';
+        }
+
+        // Menu Toggle
+        const menuToggle = document.getElementById('menu-toggle');
+        const sidebar = document.getElementById('sidebar');
+        menuToggle.onclick = () => sidebar.classList.toggle('open');
+
+        // Chart.js Setup
+        const carbonCtx = document.getElementById('carbonDonut').getContext('2d');
+        const carbonChart = new Chart(carbonCtx, {
+            type: 'doughnut',
+            data: {
+                labels: ['Energy', 'Water', 'Waste'],
+                datasets: [{
+                    data: [61, 15, 24],
+                    backgroundColor: ['#3B82F6', '#06B6D4', '#52B788'],
+                    borderWidth: 0
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: { legend: { display: false } },
+                cutout: '75%'
+            }
+        });
+
+        // EcoScore Grade Logic
+        function updateEcoScore(score) {
+            const gauge = document.getElementById('eco-gauge');
+            const grade = document.getElementById('eco-grade');
+            const points = document.getElementById('eco-points');
+
+            // Calculate rotation (0% = 0deg, 100% = 180deg)
+            const rotation = (score / 100) * 180;
+            gauge.style.transform = `rotate(${rotation}deg)`;
+            points.innerText = `${score} / 100`;
+
+            if (score >= 80) { grade.innerText = 'A'; grade.style.color = '#52B788'; }
+            else if (score >= 60) { grade.innerText = 'B'; grade.style.color = '#86EFAC'; }
+            else if (score >= 40) { grade.innerText = 'C'; grade.style.color = '#F59E0B'; }
+            else if (score >= 20) { grade.innerText = 'D'; grade.style.color = '#F97316'; }
+            else { grade.innerText = 'F'; grade.style.color = '#EF4444'; }
+        }
+
+        // Carbon Report Submission
+        document.getElementById('carbonForm').onsubmit = async (e) => {
+            e.preventDefault();
+            const termId = document.getElementById('termId').value;
+            const start = new Date(document.getElementById('startDate').value).toISOString();
+            const end = new Date(document.getElementById('endDate').value).toISOString();
+
+            try {
+                const res = await API.getCarbonReport(termId, start, end);
+                if (res.success) {
+                    showToast(`Report ${termId} generated successfully!`);
+                    document.getElementById('total-carbon').innerHTML = `${res.totalCarbonTonnes} <span class="text-lg">Tonnes</span>`;
+
+                    carbonChart.data.datasets[0].data = [res.breakdown.energy, res.breakdown.water, res.breakdown.waste];
+                    carbonChart.update();
+
+                    document.getElementById('perc-energy').innerText = `${res.breakdown.energy}%`;
+                    document.getElementById('perc-water').innerText = `${res.breakdown.water}%`;
+                    document.getElementById('perc-waste').innerText = `${res.breakdown.waste}%`;
+
+                    // Simulate EcoScore update based on new data
+                    updateEcoScore(Math.floor(Math.random() * 20) + 70);
+                }
+            } catch (err) {
+                showToast(err.message, 'danger');
+            }
+        };
+
+        // Notification Loading
+        async function loadNotifications() {
+            const list = document.getElementById('notifications-list');
+            const badge = document.getElementById('notif-badge');
+
+            try {
+                const res = await API.getNotifications(user.sub || 'user_001');
+                if (res.success) {
+                    list.innerHTML = '';
+                    if (res.unreadCount > 0) {
+                        badge.innerText = res.unreadCount;
+                        badge.classList.remove('hidden');
+                    }
+
+                    res.notifications.forEach(n => {
+                        const div = document.createElement('div');
+                        div.className = "p-3 bg-white border rounded-lg shadow-sm border-l-4 " +
+                            (n.type === 'alert' ? 'border-red-500' : 'border-blue-500');
+                        div.innerHTML = `
+              <p class="text-xs font-bold text-gray-400 uppercase">${new Date(n.timestamp).toLocaleTimeString()}</p>
+              <p class="text-sm font-medium ${n.type === 'alert' ? 'text-red-700' : 'text-gray-700'}">${n.message}</p>
+            `;
+                        list.appendChild(div);
+                    });
+                }
+            } catch (err) {
+                console.error("Failed to load notifications", err);
+                list.innerHTML = '<p class="text-sm text-gray-400 text-center py-4">No recent alerts.</p>';
+            }
+        }
+
+        // Initial Load
+        updateEcoScore(85);
+        loadNotifications();
+    </script>
+</body>
+
+</html>
